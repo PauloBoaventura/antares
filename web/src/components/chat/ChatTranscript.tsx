@@ -22,6 +22,7 @@ import { Textarea } from '@/components/ui/primitives'
 import { Markdown } from '@/components/chat/Markdown'
 import { ToolCallCard } from '@/components/chat/ToolCallCard'
 import { AskUserCard } from '@/components/chat/AskUserCard'
+import { AssistantSpeechControls } from '@/components/chat/AssistantSpeechControls'
 
 /**
  * Collapsible model-thinking block.
@@ -621,6 +622,12 @@ export const MessageBubble = memo(function MessageBubble({
 
       {message.content ? (
         <div className="flex items-center gap-2 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+          <AssistantSpeechControls
+            text={message.segments?.length
+              ? message.segments.filter((segment) => segment.kind === 'text').map((segment) => segment.text).join('\n\n')
+              : message.content}
+            conversationId={sessionId}
+          />
           <Button variant="ghost" size="icon-sm" onClick={copy} aria-label={t('common.copy')}>
             {copied ? (
               <Check className="size-3.5 text-[var(--success)]" />

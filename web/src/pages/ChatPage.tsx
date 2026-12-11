@@ -5,6 +5,7 @@ import {
   ArrowRight,
   ArrowUp,
   FileText,
+  Microphone,
   Paperclip,
   Plus,
   SidebarSimple,
@@ -1563,6 +1564,76 @@ const Composer = ({
   contextSlot,
 }: ComposerProps & { ref: React.RefObject<HTMLTextAreaElement | null> }) => {
   const fileRef = useRef<HTMLInputElement>(null)
+  const recognitionRef = useRef<any>(null)
+  const recognitionBaseRef = useRef('')
+  const recognitionCommittedRef = useRef('')
+  const [listening, setListening] = useState(false)
+  const [micError, setMicError] = useState<string>()
+  const { t } = useI18n()
+
+  useEffect(() => () => {
+    try { recognitionRef.current?.abort() } catch { /* ignore */ }
+  }, [])
+
+  const toggleListening = useCallback(() => {
+    if (listening) {
+      try { recognitionRef.current?.stop() } catch { /* ignore */ }
+      setListening(false)
+      return
+    }
+
+    const SpeechRecognitionApi =
+      (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition
+    if (!SpeechRecognitionApi) {
+      setMicError(t('chat.micUnsupported'))
+      return
+    }
+
+    setMicError(undefined)
+    const recognition = new SpeechRecognitionApi()
+    recognition.lang = 'pt-BR'
+    recognition.continuous = true
+    recognition.interimResults = true
+    recognition.maxAlternatives = 1
+    recognitionBaseRef.current = value
+    recognitionCommittedRef.current = ''
+
+    recognition.onresult = (event: any) => {
+      let interimText = ''
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const transcript = String(event.results[i][0]?.transcript ?? '').trim()
+        if (!transcript) continue
+        if (event.results[i].isFinal) {
+          recognitionCommittedRef.current += `${recognitionCommittedRef.current ? ' ' : ''}${transcript}`
+        } else {
+          interimText += `${interimText ? ' ' : ''}${transcript}`
+        }
+      }
+      onChange([recognitionBaseRef.current.trimEnd(), recognitionCommittedRef.current.trim(), interimText.trim()].filter(Boolean).join(' '))
+    }
+    recognition.onerror = (event: any) => {
+      if (event.error === 'not-allowed' || event.error === 'permission-denied') {
+        setMicError(t('chat.micDenied'))
+      } else if (event.error === 'audio-capture') {
+        setMicError(t('chat.micNoMic'))
+      } else if (event.error === 'no-speech') {
+        setMicError(t('chat.micError'))
+      } else {
+        setMicError(t('chat.micError'))
+      }
+      setListening(false)
+    }
+    recognition.onend = () => setListening(false)
+
+    recognitionRef.current = recognition
+    try {
+      recognition.start()
+      setListening(true)
+    } catch {
+      setMicError(t('chat.micError'))
+      setListening(false)
+    }
+  }, [listening, onChange, t, value])
 
   return (
     // No overflow-hidden: the role picker's dropdown pops upward out of this
@@ -1633,6 +1704,16 @@ const Composer = ({
           }}
         />
 
+        {micError ? (
+          <div
+            role="alert"
+            className="mb-1.5 px-1.5 text-xs leading-5 text-destructive"
+          >
+            {micError}
+          </div>
+        ) : null
+        }
+
         {/* Row 1: the input, full width. */}
         <Textarea
           ref={ref}
@@ -1652,6 +1733,16 @@ const Composer = ({
           <div className="flex min-w-0 flex-1 items-center gap-1.5">{roleSlot}</div>
           <div className="flex shrink-0 items-center gap-1.5">
             {contextSlot}
+            <Button
+              size="icon"
+              variant={listening ? 'destructive' : 'ghost'}
+              onClick={toggleListening}
+              aria-label={listening ? t('chat.micStop') : t('chat.micStart')}
+              title={listening ? t('chat.micListening') : t('chat.micStart')}
+              className={listening ? 'shrink-0 animate-pulse' : 'shrink-0 text-muted-foreground'}
+            >
+              <Microphone className="size-5" weight={listening ? 'fill' : 'regular'} />
+            </Button>
             <Button
               size="icon"
               variant="ghost"
