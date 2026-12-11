@@ -9,6 +9,7 @@ export const LANGUAGES = [
   { code: 'ja', label: '日本語' },
   { code: 'zh', label: '中文' },
   { code: 'ru', label: 'Русский' },
+  { code: 'pt', label: 'Português (Brasil)' },
 ] as const
 
 export type Lang = (typeof LANGUAGES)[number]['code']
@@ -437,6 +438,19 @@ const en = {
   'chat.session': 'Session',
   'chat.placeholder': 'Ask anything…',
   'chat.send': 'Send',
+  'chat.micStart': 'Start voice transcription',
+  'chat.micStop': 'Stop voice transcription',
+  'chat.micListening': 'Listening…',
+  'chat.micUnsupported': 'Voice transcription is not supported by this browser.',
+  'chat.micDenied': 'Microphone access was denied. Allow it in browser permissions and try again.',
+  'chat.micNoMic': 'No microphone was detected.',
+  'chat.micError': 'Voice recognition could not start. Try again.',
+  'chat.ttsPlay': 'Read answer aloud',
+  'chat.ttsPause': 'Pause reading',
+  'chat.ttsResume': 'Resume reading',
+  'chat.ttsStop': 'Stop reading',
+  'chat.ttsUnsupported': 'Text-to-speech is not supported by this browser.',
+  'chat.ttsError': 'The browser could not play this answer aloud.',
   'chat.stop': 'Stop',
   'chat.copied': 'Copied the last reply.',
   'chat.command': 'command',
@@ -1295,6 +1309,7 @@ const LAZY_DICT_LOADERS: Record<Exclude<Lang, 'en'>, () => Promise<{ default: Di
   ja: () => import('./locales/ja'),
   zh: () => import('./locales/zh'),
   ru: () => import('./locales/ru'),
+  pt: () => import('./locales/pt'),
 }
 
 const dictCache: Partial<Record<Lang, Dict>> = { en }
@@ -1333,6 +1348,7 @@ const LOCALE_TAG: Record<Lang, string> = {
   ja: 'ja-JP',
   zh: 'zh-CN',
   ru: 'ru-RU',
+  pt: 'pt-BR',
 }
 
 export type TFunc = (key: MessageKey, vars?: Record<string, string | number>) => string
