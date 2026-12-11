@@ -1364,17 +1364,11 @@ const I18nContext = createContext<I18nValue | null>(null)
 
 /** Detects a supported language from the browser, defaulting to English. */
 function detectLang(): Lang {
-  if (typeof navigator === 'undefined') return 'en'
-  for (const tag of navigator.languages ?? [navigator.language]) {
-    const base = tag.toLowerCase().split('-')[0]
-    const match = LANGUAGES.find((l) => l.code === base)
-    if (match) return match.code
-  }
-  return 'en'
+  return 'pt'
 }
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [stored, setStored] = useLocalStorage<Lang | 'auto'>('antares.lang', 'auto')
+  const [stored, setStored] = useLocalStorage<Lang | 'auto'>('antares.lang', 'pt')
   const lang: Lang = stored === 'auto' ? detectLang() : stored
 
   // Hold both the resolved dict and the language it belongs to. English is
